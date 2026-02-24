@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测井领域AI智能体 - iOS应用原型</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #00d4ff, #0099ff, #667eea);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            color: #a0aec0;
+            font-size: 14px;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            max-width: 2400px;
+            margin: 0 auto;
+        }
+
+        .device-frame {
+            background: #1e1e2f;
+            border-radius: 40px;
+            padding: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            border: 2px solid #2a2a4a;
+        }
+
+        .device-header {
+            text-align: center;
+            color: #a0aec0;
+            font-size: 12px;
+            margin-bottom: 10px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .screen {
+            background: linear-gradient(180deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 30px;
+            overflow: hidden;
+            width: 100%;
+            height: 680px;
+            position: relative;
+        }
+
+        .dark-screen {
+            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .status-bar.dark {
+            color: white;
+        }
+
+        .status-bar.light {
+            color: #1a1a2e;
+        }
+
+        .app-header {
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .app-header.dark {
+            background: linear-gradient(135deg, #1e3a5f 0%, #0f172a 100%);
+        }
+
+        .app-header.light {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .header-title {
+            color: white;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .header-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+        }
+
+        .content {
+            padding: 20px;
+            height: calc(100% - 140px);
+            overflow-y: auto;
+        }
+
+        /* Chat Interface */
+        .chat-message {
+            display: flex;
+            margin-bottom: 16px;
+            align-items: flex-start;
+        }
+
+        .chat-message.user {
+            flex-direction: row-reverse;
+        }
+
+        .chat-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .chat-avatar.ai {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .chat-avatar.user {
+            background: linear-gradient(135deg, #00d4ff 0%, #0099ff 100%);
+            color: white;
+        }
+
+        .chat-bubble {
+            max-width: 75%;
+            padding: 14px 18px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 1.5;
+            margin: 0 12px;
+        }
+
+        .chat-bubble.ai {
+            background: white;
+            color: #1a1a2e;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .chat-bubble.user {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .chat-input-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 16px;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .chat-input {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 14px 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 24px;
+            font-size: 15px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .chat-input input:focus {
+            border-color: #667eea;
+        }
+
+        .send-btn {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        /* Knowledge Base */
+        .kb-card {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .kb-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .kb-card-title {
+            font-weight: 700;
+            color: #1a1a2e;
+            font-size: 15px;
+        }
+
+        .kb-card-tag {
+            background: linear-gradient(135deg, #00d4ff 0%, #0099ff 100%);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .kb-card-meta {
+            display: flex;
+            gap: 16px;
+            color: #718096;
+            font-size: 12px;
+        }
+
+        .kb-card-meta span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .kb-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .kb-action-btn {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e2e8f0;
+            background: white;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #4a5568;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .kb-action-btn.primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: transparent;
+            color: white;
+        }
+
+        /* Task Planning */
+        .task-card {
+            background: white;
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid;
+        }
+
+        .task-card.pending {
+            border-left-color: #f59e0b;
+        }
+
+        .task-card.in-progress {
+            border-left-color: #3b82f6;
+        }
+
+        .task-card.completed {
+            border-left-color: #10b981;
+        }
+
+        .task-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .task-title {
+            font-weight: 700;
+            color: #1a1a2e;
+            font-size: 15px;
+        }
+
+        .task-status {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .task-status.pending {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .task-status.in-progress {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .task-status.completed {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .task-desc {
+            color: #718096;
+            font-size: 13px;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .task-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .task-progress {
+            flex: 1;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            margin-right: 16px;
+            overflow: hidden;
+        }
+
+        .task-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 3px;
+        }
+
+        .task-percent {
+            font-size: 12px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .task-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .task-btn.start {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+        }
+
+        .task-btn.view {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        /* Database Permissions */
+        .perm-section {
+            margin-bottom: 20px;
+        }
+
+        .perm-section-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: #a0aec0;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .perm-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .perm-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .perm-icon {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+
+        .perm-name {
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .perm-role {
+            color: #a0aec0;
+            font-size: 12px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 52px;
+            height: 28px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #2d3748;
+            transition: 0.3s;
+            border-radius: 28px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+
+        /* Compute Monitoring */
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 14px;
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .stat-title {
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .stat-icon.cpu {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+        }
+
+        .stat-icon.gpu {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: white;
+        }
+
+        .stat-icon.memory {
+            background: linear-gradient(135deg, #06b6d4, #0891b2);
+            color: white;
+        }
+
+        .stat-icon.storage {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            color: #a0aec0;
+            font-size: 12px;
+        }
+
+        .stat-chart {
+            height: 60px;
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+            margin-top: 14px;
+        }
+
+        .chart-bar {
+            flex: 1;
+            background: linear-gradient(180deg, #667eea, #764ba2);
+            border-radius: 4px 4px 0 0;
+            opacity: 0.6;
+        }
+
+        .chart-bar:nth-child(odd) {
+            opacity: 1;
+        }
+
+        .node-list {
+            margin-top: 10px;
+        }
+
+        .node-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .node-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .node-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .node-dot.online {
+            background: #10b981;
+            box-shadow: 0 0 10px #10b981;
+        }
+
+        .node-dot.offline {
+            background: #ef4444;
+        }
+
+        .node-name {
+            color: white;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .node-spec {
+            color: #a0aec0;
+            font-size: 11px;
+        }
+
+        /* Remote Dispatch */
+        .dispatch-map {
+            height: 200px;
+            background: linear-gradient(135deg, #1e3a5f, #0f172a);
+            border-radius: 16px;
+            margin-bottom: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .map-grid {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                linear-gradient(rgba(102, 126, 234, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(102, 126, 234, 0.1) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        .map-marker {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.5);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .map-marker:nth-child(2) { top: 30%; left: 20%; }
+        .map-marker:nth-child(3) { top: 50%; left: 60%; }
+        .map-marker:nth-child(4) { top: 70%; left: 40%; }
+        .map-marker:nth-child(5) { top: 25%; left: 75%; }
+
+        .dispatch-card {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .dispatch-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .dispatch-well {
+            font-weight: 700;
+            color: #1a1a2e;
+            font-size: 15px;
+        }
+
+        .dispatch-status {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .dispatch-status.running {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .dispatch-status.pending {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .dispatch-details {
+            display: flex;
+            gap: 16px;
+            color: #718096;
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+
+        .dispatch-details span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .dispatch-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            color: white;
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        /* Dashboard */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .dashboard-card {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .dashboard-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-bottom: 12px;
+        }
+
+        .dashboard-icon.chat {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .dashboard-icon.kb {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+        }
+
+        .dashboard-icon.task {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .dashboard-icon.dispatch {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+        }
+
+        .dashboard-value {
+            font-size: 24px;
+            font-weight: 800;
+            color: #1a1a2e;
+        }
+
+        .dashboard-label {
+            font-size: 12px;
+            color: #718096;
+            margin-top: 4px;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .quick-action-btn {
+            background: linear-gradient(135deg, #1e3a5f, #0f172a);
+            border: none;
+            border-radius: 14px;
+            padding: 16px;
+            color: white;
+            text-align: left;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .quick-action-btn:active {
+            transform: scale(0.98);
+        }
+
+        .quick-action-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .quick-action-title {
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .quick-action-desc {
+            font-size: 11px;
+            color: #a0aec0;
+        }
+
+        /* Tab Bar */
+        .tab-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0 24px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .tab-bar.dark {
+            background: #0f172a;
+            border-top-color: #1e293b;
+        }
+
+        .tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            padding: 4px 16px;
+        }
+
+        .tab-icon {
+            font-size: 20px;
+            color: #a0aec0;
+        }
+
+        .tab-item.active .tab-icon {
+            color: #667eea;
+        }
+
+        .tab-label {
+            font-size: 10px;
+            font-weight: 600;
+            color: #a0aec0;
+        }
+
+        .tab-item.active .tab-label {
+            color: #667eea;
+        }
+
+        .tab-bar.dark .tab-label,
+        .tab-bar.dark .tab-icon {
+            color: #64748b;
+        }
+
+        .tab-bar.dark .tab-item.active .tab-label,
+        .tab-bar.dark .tab-item.active .tab-icon {
+            color: #00d4ff;
+        }
+
+        .scroll-indicator {
+            text-align: center;
+            color: #a0aec0;
+            font-size: 12px;
+            margin-top: 20px;
+            padding: 10px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1><i class="fas fa-oil-can"></i> 测井领域AI智能体 - iOS应用原型</h1>
+        <p>所有页面平铺展示 · 方便导出Figma</p>
+    </div>
+
+    <div class="grid-container">
+        
+        <!-- 1. Dashboard - 首页仪表盘 -->
+        <div class="device-frame">
+            <div class="device-header">📱 1. 首页仪表盘</div>
+            <div class="screen">
+                <div class="status-bar light">
+                    <span>9:41</span>
+                    <span><i class="fas fa-signal"></i> <i class="fas fa-wifi"></i> <i class="fas fa-battery-full"></i></span>
+                </div>
+                <div class="app-header light">
+                    <div>
+                        <div style="color: rgba(255,255,255,0.7); font-size: 13px;">欢迎回来</div>
+                        <div class="header-title">测井AI智能体</div>
+                    </div>
+                    <div class="header-icon"><i class="fas fa-bell"></i></div>
+                </div>
+                <div class="content">
+                    <div class="dashboard-grid">
+                        <div class="dashboard-card">
+                            <div class="dashboard-icon chat"><i class="fas fa-comments"></i></div>
+                            <div class="dashboard-value">128</div>
+                            <div class="dashboard-label">今日问答</div>
+                        </div>
+                        <div class="dashboard-card">
+                            <div class="dashboard-icon kb"><i class="fas fa-book"></i></div>
+                            <div class="dashboard-value">2,847</div>
+                            <div class="dashboard-label">知识条目</div>
+                        </div>
+                        <div class="dashboard-card">
+                            <div class="dashboard-icon task"><i class="fas fa-tasks"></i></div>
+                            <div class="dashboard-value">15</div>
+                            <div class="dashboard-label">进行中任务</div>
+                        </div>
+                        <div class="dashboard-card">
+                            <div class="dashboard-icon dispatch"><i class="fas fa-satellite-dish"></i></div>
+                            <div class="dashboard-value">8</div>
+                            <div class="dashboard-label">在线设备</div>
+                        </div>
+                    </div>
+                    
+                    <div style="font-weight: 700; color: #1a1a2e; margin-bottom: 12px; font-size: 16px;">快捷操作</div>
+                    <div class="quick-actions">
+                        <div class="quick-action-btn">
+                            <div class="quick-action-icon"><i class="fas fa-question-circle"></i></div>
+                            <div class="quick-action-title">知识问答</div>
+                            <div class="quick-action-desc">测井相关问题咨询</div>
+                        </div>
+                        <div class="quick-action-btn">
+                            <div class="quick-action-icon"><i class="fas fa-calendar-alt"></i></div>
+                            <div class="quick-action-title">任务规划</div>
+                            <div class="quick-action-desc">创建与管理测井任务</div>
+                        </div>
+                        <div class="quick-action-btn">
+                            <div class="quick-action-icon"><i class="fas fa-rocket"></i></div>
+                            <div class="quick-action-title">远程调度</div>
+                            <div class="quick-action-desc">执行远程测井作业</div>
+                        </div>
+                        <div class="quick-action-btn">
+                            <div class="quick-action-icon"><i class="fas fa-server"></i></div>
+                            <div class="quick-action-title">算力监控</div>
+                            <div class="quick-action-desc">查看系统资源状态</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="tab-bar">
+                    <div class="tab-item active">
+                        <div class="tab-icon"><i class="fas fa-home"></i></div>
+                        <div class="tab-label">首页</div>
+                    </div>
+                    <div class="tab-item">
+                        <div class="tab-icon"><i class="fas fa-comments"></i></div>
+                        <div class="tab-label">问答</div>
+                    </div>
+                    <div class="tab-item">
+                        <div class="tab-icon"><i class="fas fa-tasks"></i></div>
+                        <div class="tab-label">任务</div>
+                    </div>
+                    <div class="tab-item">
+                        <div class="tab-icon"><i class="fas fa-user"></i></div>
+                        <div class="tab-label">我的</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. 测井知识问答 -->
+        <div class="device-frame">
+            <div class="device-header">💬 2. 测井知识问答</div>
+            <div class="screen">
+                <div class="status-bar light">
+                    <span>9:41</span>
+                    <span><i class="fas fa-signal"></i> <i class="fas fa-wifi"></i> <i class="fas fa-battery-full"></i></span>
+                </div>
+                <div class="app-header light">
+                    <div class="header-icon" style="background: rgba(255,255,255,0.2);"><i class="fas fa-arrow-left"></i></div>
+                    <div class="header-title">智能问答</div>
+                    <div class="header-icon"><i class="fas fa-ellipsis-v"></i></div>
+                </div>
+                <div class="content" style="padding-bottom: 100px;">
+                    <div class="chat-message">
+                        <div class="chat-avatar ai"><i class="fas fa-robot"></i></div>
+                        <div class="chat-bubble ai">
+                            您好！我是测井领域AI智能体，精通各种测井技术、解释方法和行业标准。请问有什么可以帮助您的？
+                        </div>
+                    </div>
+                    
+                    <div class="chat-message user">
+                        <div class="chat-avatar user"><i class="fas fa-user"></i></div>
+                        <div class="chat-bubble user">
+                            什么是自然伽马测井？它的主要应用是什么？
+                        </div>
+                    </div>
+                    
+                    <div class="chat-message">
+                        <div class="chat-avatar ai"><i class="fas fa-robot"></i></div>
+                        <div class="chat-bubble ai">
+                            <strong>自然伽马测井(GR)</strong>是测量地层中天然放射性元素发出的伽马射线强度的测井方法。
+                            <br><br>
+                            <strong>主要应用：</strong><br>
+                            • 划分岩性，识别泥岩<br>
+                            • 计算泥质含量<br>
+                            • 地层对比<br>
+                            • 识别放射性矿物
+                        </div>
+                    </div>
+
+                    <div class="chat-message user">
+                        <div class="chat-avatar user"><i class="fas fa-user"></i></div>
+                        <div class="chat-bubble user">
+                            帮我解释一下这张测井曲线图
+                        </div>
+                    </div>
+
+                    <div class="chat-message">
+                        <div class="chat-avatar ai"><i class="fas fa-robot"></i></div>
+                        <div class="chat-bubble ai">
+                            好的，请上传您的测井曲线图，我会为您进行详细的层位划分和岩性解释。
+                            <div style="margin-top: 12px; padding: 12px; background: #f1f5f9; border-radius: 10px; display: flex; align-items: center; gap: 10px;">
+                                <i class="fas fa-image" style="font-size: 24px; color: #667eea;"></i>
+                                <span style="font-size: 13px; color: #475569;">点击上传图片</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="chat-input-container">
+                    <div class="chat-input">
+                        <button style="background: none; border: none; font-size: 20px; color: #a0aec0; cursor: pointer;"><i class="fas fa-paperclip"></i></button>
+                        <input type="text" placeholder="输入您的问题...">
+                        <button class="send-btn"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. 知识库管理 -->
+        <div class="device-frame">
+            <div class="device-header">📚 3. 知识库管理</div>
+            <div class="screen">
+                <div class="status-bar light">
+                    <span>9:41</span>
+                    <span><i class="fas fa-signal"></i> <i class="fas fa-wifi"></i> <i class="fas fa-battery-full"></i></span>
+                </div>
+                <div class="app-header light">
+                    <div class="header-icon" style="background: rgba(255,255,255,0.2);"><i class="fas fa-arrow-left"></i></div>
+                    <div class="header-title">知识库</div>
+                    <div class="header-icon"><i class="fas fa-plus"></i></div>
+                </div>
+                <div class="content" style="padding-bottom: 100px;">
+                    <div style="display: flex; gap: 10px; margin-bottom: 16px; overflow-x: auto;">
+                        <div style="padding: 8px 16px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; border-radius: 20px; font-size: 13px; font-weight: 600; white-space: nowrap;">全部</div>
+                        <div style="padding: 8px 16px; background: #f1f5f9; color: #475569; border-radius: 20px; font-size: 13px; font-weight: 600; white-space: nowrap;">测井方法</div>
+                        <div style="padding: 8px 16px; background: #f1f5f9; color: #475569; border-radius: 20px; font-size: 13px; font-weight: 600; white-space: nowrap;">解释规范</div>
+                        <div style="padding: 8px 16px; background: #f1f5f9; color: #475569; border-radius: 20px; font-size: 13px; font-weight: 600; white-space: nowrap;">案例库</div>
+                    </div>
+
+                    <div class="kb-card">
+                        <div class="kb-card-header">
+                            <div class="kb-card-title">自然伽马测井规范</div>
+                            <div class="kb-card-tag">测井方法</div>
+                        </div>
+                        <div style="color: #718096; font-size: 13px; line-height: 1.5; margin-bottom: 10px;">
+                            详细规定了自然伽马测井的测量原理、仪器要求、质量控制标准和资料解释方法。
+                        </div>
+                        <div class="kb-card-meta">
+                            <span><i class="fas fa-clock"></i> 2024-01-15</span>
+                            <span><i class="fas fa-eye"></i> 1,234</span>
+                            <span><i class="fas fa-download"></i> 567</span>
+                        </div>
+                        <div class="kb-actions">
+                            <button class="kb-action-btn"><i class="fas fa-eye"></i> 查看</button>
+                            <button class="kb-action-btn primary"><i class="fas fa-download"></i> 下载</button>
+                        </div>
+                    </div>
+
+                    <div class="kb-card">
+                        <div class="kb-card-header">
+                            <div class="kb-card-title">声波时差测井解释手册</div>
+                            <div class="kb-card-tag">解释规范</div>
+                        </div>
+                        <div style="color: #718096; font-size: 13px; line-height: 1.5; margin-bottom: 10px;">
+                            涵盖声波测井在孔隙度计算、岩性识别、地层压力预测等方面的应用。
+                        </div>
+                        <div class="kb-card-meta">
+                            <span><i class="fas fa-clock"></i> 2024-01-12</span>
+                            <span><i class="fas fa-eye"></i> 2,456</span>
+                            <span><i class="fas fa-download"></i> 1,023</span>
+                        </div>
+                        <div class="kb-actions">
+                            <button class="kb-action-btn"><i class="fas fa-eye"></i> 查看</button>
+                            <button class="kb-action-btn primary"><i class="fas fa-download"></i> 下载</button>
+                        </div>
+                    </div>
+
+                    <div class="kb-card">
+                        <div class="kb-card-header">
+                            <div class="kb-card-title">胜利油田XX井测井案例</div>
+                            <div class="kb-card-tag" style="background: linear-gradient(135deg, #10b981, #059669);">案例库</div>
+                        </div>
+                        <div style="color: #718096; font-size: 13px; line-height: 1.5; margin-bottom: 10px;">
+                            完整的测井数据、解释过程和最终结论，可供学习参考。
+                        </div>
+                        <div class="kb-card-meta">
+                            <span><i class="fas fa-clock"></i> 2024-01-10</span>
+                            <span><i class="fas fa-eye"></i> 3,678</span>
+                            <span><i class="fas fa-download"></i> 1,890</span>
+                        </div>
+                        <div class="kb-actions">
+                            <button class="kb-action-btn"><i class="fas fa-eye"></i> 查看</button>
+                            <button class="kb-action-btn primary"><i class="fas fa-download"></i> 下载</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="tab-bar">
+                    <div class="tab-item">
+                        <div class="tab-icon"><i class="fas fa-home"></i></div>
+                        <div class="tab-label">首页</div>
+                    </div>
+                    <div class="tab-item active">
+                        <div class="tab-icon"><i class="fas fa-book"></i></div>
+                        <div class="tab-label">知识库</div>
+                    </div>
+                    <div class="tab-item">
+                        <div class="tab-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+                        <div class="tab-label">上传</div>
+                    </div>
+                    <div class="tab-item">
+                        <div class="tab-icon"><i class="fas fa-search"></i></div>
+                        <div class="tab-label">搜索</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. 任务规划 -->
+        <div class="device-frame">
+            <div class="device-header">📋 4. 任务规划</div>
+            <div class="screen">
+                <div class="status-bar light">
+                    <span>9:41</span>
+                    <span><i class="fas fa-signal"></i> <i class="fas fa-wifi"></i> <i class="fas fa-battery-full"></i></span>
+                </div>
+                <div class="app-header light">
+                    <div class="header-icon" style="background: rgba(255,255,255,0.2);"><i class="fas fa-arrow-left"></i></div>
+                    <div class="header-title">任务规划</div>
+                    <div class="header-icon"><i class="fas fa-plus"></i></div>
+                </div>
+                <div class="content" style="padding-bottom: 100px;">
+                    <div style="display: flex; gap: 10px; margin-bottom: 16px;">
+                        <div style="flex: 1; text-align: center; padding: 10px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; border-radius: 12px; font-size: 12px; font-weight: 700;">全部 <span style="display: block; font-size: 20px; margin-top: 4px;">24</span></div>
+                        <div style="flex: 1; text-align: center; padding: 10px; background: #fef3c7; color: #d97706; border-radius: 12px; font-size: 12px; font-weight: 700;">待处理 <span style="display: block; font-size: 20px; margin-top: 4px;">8</span></div>
+                        <div style="flex: 1; text-align: center; padding: 10px; background: #dbeafe; color: #2563eb; border-radius: 12px; font-size: 12px; font-weight: 700;">进行中 <span style="display: block; font-size: 20px; margin-top: 4px;">11</span></div>
+                        <div style="flex: 1; text-align: center; padding: 10px; background: #d1fae5; color: #059669; border-radius: 12px; font-size: 12px; font-weight: 700;">已完成 <span style="display: block; font-size: 20px; margin-top: 4px;">5</span></div>
+                    </div>
+
+                    <div class="task-card in-progress">
+                        <div class="task-header">
+                            <div class="task-title">XX井测井数据处理</div>
+                            <div class="task-status in-progress">进行中</div>
+                        </div>
+                        <div class="task-desc">
+                            对XX井的自然伽马、声波、电阻率等测井数据进行标准化处理和质量控制
+                        </div>
+                        <div class="task-meta">
+                            <div class="task-progress">
+                                <div class="task-progress-bar" style="width: 65%;"></div>
+                            </div>
+                            <div class="task-percent">65%</div>
+                        </div>
+                        <div style="display: flex; gap: 16px; margin-top: 12px; color: #718096; font-size: 12px;">
+                            <span><i class="fas fa-user"></i> 张明</span>
+                            <span><i class="fas fa-calendar"></i> 2024-01-20</span>
+                        </div>
+                        <div class="task-actions">
+                            <button class="task-btn view"><i class="fas fa-eye"></i> 查看详情</button>
+                            <button class="task-btn start"><i class="fas fa-play"></i> 继续执行</button>
+                        </div>
+                    </div>
+
+                    <div class="task-card pending">
+                        <div class="task-header">
+                            <div class="task-title">YY井测井解释报告</div>
+                            <div class="task-status pending">待处理</div>
+                        </div>
+                        <div class="task-desc">
+                            根据测井数据进行层位划分、岩性识别、孔隙度和饱和度计算，生成完整解释报告
+                        </div>
+                        <div class="task-meta">
+                            <div class="task-progress">
+                                <div class="task-progress-bar" style="width: 0%;"></div>
+                            </div>
+                            <div class="task-percent">0%</div>
+                        </div>
+                        <div style="display: flex; gap: 16px; margin-top: 12px; color: #718096; font-size: 12px;">
+                            <span><i class="fas fa-user"></i> 李华</span>
+                            <span><i class="fas fa-calendar"></i> 2024-01-22</span>
+                        </div>
+                        <div class="task-actions">
+                            <button class="task-btn view"><i class="fas fa-eye"></i> 查看详情</button>
+                            <button class="task-btn start"><i class="fas fa-play"></i> 开始执行</button>
+                        </div>
+                    </div>
+
+                    <div class="task-card completed">
+                        <div class="task-header">
+                            <div class="task-title">ZZ井储层评价</div>
+                            <div class="task-status completed">已完成</div>
+                        </div>
+                        <div class="task-desc">
+                            完成ZZ井的储层参数计算、流体性质识别和产能预测
+                        </div>
+                        <div class="task-meta">
+                            <div class="task-progress">
+                                <div class="task-progress-bar" style="width: 100%; background: linear-gradient(90deg, #10b981, #059669);"></div>
+                            </div>
+                            <div class="task-percent" style="color: #059669;">100%</div>
+                        </div>
+                        <div style="display: flex; gap: 16px; margin-top: 12px; color: #718096; font-size: 12px;">
+                            <span><i class="fas fa-user"></i> 王芳</span>
+                            <span><i class="fas fa-calendar"></i> 2024-01-18</span>
+                        </div>
+                        <div class="task-actions">
+                            <button class="task-btn view"><i class="fas fa-file-pdf"></i> 查看报告</button>
+                            <button class="task-btn view"><i class="fas fa-redo"></i> 重新执行</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="tab-bar">
+                    <div class="tab-item">
+                        <div class="tab-icon"><i class="fas fa-home"></i></div>
+                        <div class="tab-label">首页</div>
+                    </div>
+                    <div class="tab-item active">
+                        <div class="tab-icon"><i class="fas fa-tasks"></i></div>
+                        <div class="tab-label">任务</div>
+                    </div>
+                    <div class="tab-item">
+                        <div class="tab-icon"><i class="fas fa-calendar"></i></div>
+                        <div class="tab-label">日历</div>
+                    </div>
+                    <div class="tab-item">
+                        <div class="tab-icon"><i class="fas fa-chart-bar"></i></div>
+                        <div class="tab-label">统计</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. 远程调度执行 -->
+        <div class="device-frame">
+            <div class="device-header">🚀 5. 远程调度执行</div>
+            <div class="screen">
+                <div class="status-bar light">
+                    <span>9:41</span>
+                    <span><i class="fas fa-signal"></i> <i class="fas fa-wifi"></i> <i class="fas fa-battery-full"></i></span>
+                </div>
+                <div class="app-header light">
+                    <div class="header-icon" style="background: rgba(255,255,255,0.2);"><i class="fas fa-arrow-left"></i></div>
+                    <div class="header-title">远程调度</div>
+                    <div class="header-icon"><i class="fas fa-sync-alt"></i></div>
+                </div>
+                <div class="content" style="padding-bottom: 100px;">
+                    <div class="dispatch-map">
+                        <div class="map-grid"></div>
+                        <div class="map-marker"></div>
+                        <div class="map-marker"></div>
+                        <div class="map-marker"></div>
+                        <div class="map-marker"></div>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 14px;">
+                        <div style="font-weight: 700; color: #1a1a2e; font-size: 16px;">作业现场</div>
+                        <div style="color: #667eea; font-size: 13px; font-weight: 600;">查看全部</div>
+                    </div>
+
+                    <div class="dispatch-card">
+                        <div class="dispatch-header">
+                            <div class="dispatch-well"><i class="fas fa-industry"></i> XX油田A12井</div>
+                            <div class="dispatch-status running">运行中</div>
+                        </div>
+                        <div class="dispatch-details">
+                            <span><i class="fas fa-clock"></i> 已运行 2h 34m</span>
+                            <span><i class="fas fa-signal"></i> 信号良好</span>
+                        </div>
+                        <div style="display: flex; gap: 12px; margin-bottom: 12px;">
+                            <div style="flex: 1; padding: 10px; background: #f1f5f9; border-radius: 10px; text-align: center;">
+                                <div style="font-size: 18px; font-weight: 800; color: #2563eb;">78%</div>
+                                <div style="font-size: 11px; color: #64748b;">进度</div>
+                            </div>
+                            <div style="flex: 1; padding: 10px; background: #f1f5f9; border-radius: 10px; text-align: center;">
+                                <div style="font-size: 18px; font-weight: 800; color: #059669;">2,456</div>
+                                <div style="font-size: 11px; color: #64748b;">数据点</div>
+                            </div>
+                            <div style="flex: 1; padding: 10px; background: #f1f5f9; border-radius: 10px; text-align: center;">
+                                <div style="font-size: 18px; font-weight: 800; color: #d97706;">42°C</div>
+                                <div style="font-size: 11px; color: #64748b;">温度</div>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 8px;">
+                            <button style="flex: 1; padding: 12px; border: 2px solid #e2e8f0; background: white; border-radius: 12px; font-size: 13px; font-weight: 700; color: #475569; cursor: pointer;"><i class="fas fa-pause"></i> 暂停</button>
+                            <button style="flex: 1; padding: 12px; border: 2px solid #e2e8f0; background: white; border-radius: 12px; font-size: 13px; font-weight: 700; color: #475569; cursor: pointer;"><i class="fas fa-video"></i> 监控</button>
+                            <button style="flex: 1; padding: 12px; border: none; background: linear-gradient(135deg, #ef4444, #dc2626); border-radius: 12px; font-size: 13px; font-weight: 700; color: white; cursor: pointer;"><i class="fas fa-stop"></i> 停止</button>
+                        </div>
+                    </div>
+
+                    <div class="dispatch-card">
+                        <div class="dispatch-header">
+                            <div class="dispatch-well"><i class="fas fa-industry"></i> YY油田B08井</div>
+                            <div class="dispatch-status pending">待执行</div>
+                        </div>
+                        <div class="dispatch-details">
+                            <span><i class="fas fa-clock"></i> 计划 14:00 开始</span>
+                            <span><i class="fas fa-users"></i> 3人待命</span>
+                        </div>
+                        <button class="dispatch-btn"><i class="fas fa-rocket"></i> 立即启动</button>
+                    </div>
+                </div>
+                <div class="tab-bar">
+                    <div class="tab-item">
+                        <div class="tab-icon"><i class="fas fa-map"></i></div>
+                        <div class="tab-label">地图</div>
+                    </div>
+                    <div class="tab-item active">
+                        <div class="tab-icon"><i class="fas fa-list"></i></div>
+                        <div class="tab-label">作业</div>
+                    </div>
+                    <div class="tab-item">
+                        <div class="tab-icon"><i class="fas fa-history"></i></div>
+                        <div class="tab-label">历史</div>
+                    </div>
+                    <div class="tab-item">
+                        <div class="tab-icon"><i class="fas fa-cog"></i></div>
+                        <div class="tab-label">设置</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. 数据库权限管理 -->
+        <div class="device-frame">
+            <div class="device-header">🔐 6. 数据库权限管理</div>
+            <div class="screen dark-screen">
+                <div class="status-bar dark">
+                    <span>9:41</span>
+                    <span><i class="fas fa-signal"></i> <i class="fas fa-wifi"></i> <i class="fas fa-battery-full"></i></span>
+                </div>
+                <div class="app-header dark">
+                    <div class="header-icon" style="background: rgba(255,255,255,0.1);"><i class="fas fa-arrow-left"></i></div>
+                    <div class="header-title">权限管理</div>
+                    <div class="header-icon"><i class="fas fa-user-plus"></i></div>
+                </div>
+                <div class="content" style="padding-bottom: 100px;">
+                    <div class="perm-section">
+                        <div class="perm-section-title">管理员</div>
+                        <div class="perm-item">
+                            <div class="perm-info">
+                                <div class="perm-icon"><i class="fas fa-user-shield"></i></div>
+                                <div>
+                                    <div class="perm-name">系统管理员</div>
+                                    <div class="perm-role">全部权限</div>
+                                </div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="perm-section">
+                        <div class="perm-section-title">数据库访问</div>
+                        <div class="perm-item">
+                            <div class="perm-info">
+                                <div class="perm-icon" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8);"><i class="fas fa-database"></i></div>
+                                <div>
+                                    <div class="perm-name">测井原始数据库</div>
+                                    <div class="perm-role">读取权限</div>
+                                </div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="perm-item">
+                            <div class="perm-info">
+                                <div class="perm-icon" style="background: linear-gradient(135deg, #10b981, #059669);"><i class="fas fa-table"></i></div>
+                                <div>
+                                    <div class="perm-name">解释成果数据库</div>
+                                    <div class="perm-role">读写权限</div>
+                                </div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="perm-item">
+                            <div class="perm-info">
+                                <div class="perm-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706);"><i class="fas fa-archive"></i></div>
+                                <div>
+                                    <div class="perm-name">历史归档数据库</div>
+                                    <div class="perm-role">只读</div>
+                                </div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="perm-section">
+                        <div class="perm-section-title">功能权限</div>
+                        <div class="perm-item">
+                            <div class="perm-info">
+                                <div class="perm-icon" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);"><i class="fas fa-upload"></i></div>
+                                <div>
+                                    <div class="perm-name">数据上传</div>
+                                    <div class="perm-role">允许上传测井数据</div>
+                                </div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="perm-item">
+                            <div class="perm-info">
+                                <div class="perm-icon" style="background: linear-gradient(135deg, #ec4899, #db2777);"><i class="fas fa-download"></i></div>
+                                <div>
+                                    <div class="perm-name">数据导出</div>
+                                    <div class="perm-role">允许导出报告</div>
+                                </div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="perm-item">
+                            <div class="perm-info">
+                                <div class="perm-icon" style="background: linear-gradient(135deg, #ef4444, #dc2626);"><i class="fas fa-trash"></i></div>
+                                <div>
+                                    <div class="perm-name">数据删除</div>
+                                    <div class="perm-role">危险操作</div>
+                                </div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="tab-bar dark">
+                    <div class="tab-item active">
+                        <div class="tab-icon"><i class="fas fa-user-lock"></i></div>
+                        <div class="tab-label">权限</div>
+                    </div>
+                    <div class="tab-item">
+                        <div class="tab-icon"><i class="fas fa-users"></i></div>
+                        <div class="tab-label">用户</div>
+                    </div>
+                    <div class="tab-item">
+                        <div class="tab-icon"><i class="fas fa-history"></i></div>
+                        <div class="tab-label">审计</div>
+                    </div>
+                    <div class="tab-item">
+                        <div class="tab-icon"><i class="fas fa-cog"></i></div>
+                        <div class="tab-label">设置</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 7. 算力监控 -->
+        <div class="device-frame">
+            <div class="device-header">💻 7. 算力监控</div>
+            <div class="screen dark-screen">
+                <div class="status-bar dark">
+                    <span>9:41</span>
+                    <span><i class="fas fa-signal"></i> <i class="fas fa-wifi"></i> <i class="fas fa-battery-full"></i></span>
+                </div>
+                <div class="app-header dark">
+                    <div class="header-icon" style="background: rgba(255,255,255,0.1);"><i class="fas fa-arrow-left"></i></div>
+                    <div class="header-title">算力监控</div>
+                    <div class="header-icon"><i class="fas fa-sync-alt"></i></div>
+                </div>
+                <div class="content" style="padding-bottom: 100px;">
+                    <div style="display: flex; gap: 12px; margin-bottom: 16px;">
+                        <div style="flex: 1; padding: 16px; background: rgba(16, 185, 129, 0.1); border-radius: 16px; text-align: center;">
+                            <div style="width: 44px; height: 44px; background: linear-gradient(135deg, #10b981, #059669); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px;"><i class="fas fa-check" style="color: white; font-size: 20px;"></i></div>
+                            <div style="color: white; font-weight: 800; font-size: 24px;">8</div>
+                            <div style="color: #a0aec0; font-size: 12px;">在线节点</div>
+                        </div>
+                        <div style="flex: 1; padding: 16px; background: rgba(59, 130, 246, 0.1); border-radius: 16px; text-align: center;">
+                            <div style="width: 44px; height: 44px; background: linear-gradient(135deg, #3b82f6, #1d4ed8); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px;"><i class="fas fa-tasks" style="color: white; font-size: 20px;"></i></div>
+                            <div style="color: white; font-weight: 800; font-size: 24px;">23</div>
+                            <div style="color: #a0aec0; font-size: 12px;">运行任务</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">CPU 使用率</div>
+                            <div class="stat-icon cpu"><i class="fas fa-microchip"></i></div>
+                        </div>
+                        <div class="stat-value">67<span style="font-size: 16px;">%</span></div>
+                        <div class="stat-label">8核 · 3.2GHz</div>
+                        <div class="stat-chart">
+                            <div class="chart-bar" style="height: 45%;"></div>
+                            <div class="chart-bar" style="height: 62%;"></div>
+                            <div class="chart-bar" style="height: 55%;"></div>
+                            <div class="chart-bar" style="height: 78%;"></div>
+                            <div class="chart-bar" style="height: 67%;"></div>
+                            <div class="chart-bar" style="height: 72%;"></div>
+                            <div class="chart-bar" style="height: 58%;"></div>
+                            <div class="chart-bar" style="height: 67%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">GPU 使用率</div>
+                            <div class="stat-icon gpu"><i class="fas fa-memory"></i></div>
+                        </div>
+                        <div class="stat-value">89<span style="font-size: 16px;">%</span></div>
+                        <div class="stat-label">4×A100 · 40GB</div>
+                        <div class="stat-chart">
+                            <div class="chart-bar" style="height: 75%;"></div>
+                            <div class="chart-bar" style="height: 82%;"></div>
+                            <div class="chart-bar" style="height: 88%;"></div>
+                            <div class="chart-bar" style="height: 92%;"></div>
+                            <div class="chart-bar" style="height: 85%;"></div>
+                            <div class="chart-bar" style="height: 89%;"></div>
+                            <div class="chart-bar" style="height: 91%;"></div>
+                            <div class="chart-bar" style="height: 89%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">内存使用</div>
+                            <div class="stat-icon memory"><i class="fas fa-ram"></i></div>
+                        </div>
+                        <div class="stat-value">192<span style="font-size: 16px;">/256 GB</span></div>
+                        <div class="stat-label">75% 已使用</div>
+                        <div style="height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; margin-top: 14px; overflow: hidden;">
+                            <div style="width: 75%; height: 100%; background: linear-gradient(90deg, #06b6d4, #0891b2); border-radius: 4px;"></div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-title">存储使用</div>
+                            <div class="stat-icon storage"><i class="fas fa-hdd"></i></div>
+                        </div>
+                        <div class="stat-value">4.2<span style="font-size: 16px;">/8 TB</span></div>
+                        <div class="stat-label">52% 已使用</div>
+                        <div style="height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; margin-top: 14px; overflow: hidden;">
+                            <div style="width: 52%; height: 100%; background: linear-gradient(90deg, #10b981, #059669); border-radius: 4px;"></div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 16px;">
+                        <div class="perm-section-title">节点列表</div>
+                        <div class="stat-card" style="padding: 0;">
+                            <div class="node-list">
+                                <div class="node-item" style="padding: 14px 18px; border-top: none;">
+                                    <div class="node-info">
+                                        <div class="node-dot online"></div>
+                                        <div>
+                                            <div class="node-name">GPU-Node-01</div>
+                                            <div class="node-spec">8×A100 · 256GB</div>
+                                        </div>
+                                    </div>
+                                    <div style="text-align: right;">
+                                        <div style="color: #10b981; font-weight: 700; font-size: 14px;">92%</div>
+                                        <div style="color: #64748b; font-size: 11px;">负载</div>
+                                    </div>
+                                </div>
+                                <div class="node-item" style="padding: 14px 18px;">
+                                    <div class="node-info">
+                                        <div class="node-dot online"></div>
+                                        <div>
+                                            <div class="node-name">GPU-Node-02</div>
+                                            <div class="node-spec">8×A100 · 256GB</div>
+                                        </div>
+                                    </div>
+                                    <div style="text-align: right;">
+                                        <div style="color: #3b82f6; font-weight: 700; font-size: 14px;">67%</div>
+                                        <div style="color: #64748b; font-size: 11px;">负载</div>
+                                    </div>
+                                </div>
+                                <div class="node-item" style="padding: 14px 18px;">
+                                    <div class="node-info">
+                                        <div class="node-dot online"></div>
+                                        <div>
+                                            <div class="node-name">CPU-Node-01</div>
+                                            <div class="node-spec">64核 · 512GB</div>
+                                        </div>
+                                    </div>
+                                    <div style="text-align: right;">
+                                        <div style="color: #f59e0b; font-weight: 700; font-size: 14px;">45%</div>
+                                        <div style="color: #64748b; font-size: 11px;">负载</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="tab-bar dark">
+                    <div class="tab-item active">
+                        <div class="tab-icon"><i class="fas fa-chart-line"></i></div>
+                        <div class="tab-label">概览</div>
+                    </div>
+                    <div class="tab-item">
+                        <div class="tab-icon"><i class="fas fa-server"></i></div>
+                        <div class="tab-label">节点</div>
+                    </div>
+                    <div class="tab-item">
+                        <div class="tab-icon"><i class="fas fa-bell"></i></div>
+                        <div class="tab-label">告警</div>
+                    </div>
+                    <div class="tab-item">
+                        <div class="tab-icon"><i class="fas fa-cog"></i></div>
+                        <div class="tab-label">设置</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="scroll-indicator">
+        <i class="fas fa-hand-pointer"></i> 提示：所有页面已平铺展示，可直接截图导出到Figma
+    </div>
+</body>
+</html>
